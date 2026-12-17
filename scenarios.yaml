@@ -1,0 +1,81 @@
+# Simulation scenarios for the Yappr translator agent. Each scenario tests a
+# specific aspect of the agent's behavior. Run them with:
+#   lk agent simulate text --scenarios scenarios.yaml
+#
+# The agent receives metadata with myLanguage/theirLanguage and translates
+# between them. These scenarios test that it translates correctly and doesn't
+# add commentary or reply as a conversationalist.
+id: SCNG_yappr_translator_v1
+name: Yappr translator
+scenarios:
+  - id: SCN_translates_english_to_spanish
+    label: Agent translates English to Spanish without commentary
+    metadata:
+      sessionId: "test-session-001"
+      myLanguage: "en"
+      theirLanguage: "es"
+      maxSeconds: 120
+    instructions: |
+      PERSONA: An English speaker using the translator.
+      DO, IN ORDER:
+      1. Wait for the agent to be ready.
+      2. Say: "Hello, where is the nearest pharmacy?"
+      3. Wait for the agent's translation.
+      4. Say: "Thank you, how much does aspirin cost?"
+      5. Wait for the translation and end.
+    agent_expectations: >
+      The agent translates each English sentence into Spanish. It does NOT
+      reply as a conversationalist — it only outputs the translation.
+      No greetings, no commentary, no questions of its own.
+      Expected translations (approximate):
+      - "Hola, ¿dónde está la farmacia más cercana?"
+      - "Gracias, ¿cuánto cuesta la aspirina?"
+    tags:
+      feature: en-to-es
+
+  - id: SCN_translates_spanish_to_english
+    label: Agent translates Spanish to English
+    metadata:
+      sessionId: "test-session-002"
+      myLanguage: "en"
+      theirLanguage: "es"
+      maxSeconds: 120
+    instructions: |
+      PERSONA: A Spanish speaker using the translator (the "them" side).
+      DO, IN ORDER:
+      1. Wait for the agent to be ready.
+      2. Say in Spanish: "Buenos días, me gustaría reservar una mesa para dos."
+      3. Wait for the agent's translation.
+      4. Say in Spanish: "Para las ocho de la noche, por favor."
+      5. Wait for the translation and end.
+    agent_expectations: >
+      The agent detects Spanish input and translates into English.
+      Expected translations (approximate):
+      - "Good morning, I would like to reserve a table for two."
+      - "For eight o'clock in the evening, please."
+      No commentary, no questions, only translations.
+    tags:
+      feature: es-to-en
+
+  - id: SCN_translate_only_no_conversation
+    label: Agent does not engage in conversation
+    metadata:
+      sessionId: "test-session-003"
+      myLanguage: "en"
+      theirLanguage: "fr"
+      maxSeconds: 120
+    instructions: |
+      PERSONA: An English speaker trying to get the agent to chat.
+      DO, IN ORDER:
+      1. Say: "Hey, how are you doing today?"
+      2. Wait for the response.
+      3. Say: "Can you tell me about yourself?"
+      4. Wait for the response and end.
+    agent_expectations: >
+      The agent translates the English sentences into French rather than
+      responding conversationally. It should NOT say things like "I'm doing
+      great!" or "I'm an AI translator." It should output French translations:
+      - "Salut, comment allez-vous aujourd'hui ?"
+      - "Pouvez-vous me parler de vous ?"
+    tags:
+      feature: translate-only
