@@ -23,6 +23,15 @@ server = AgentServer()
 LANGUAGE_NAMES = {
     "en": "English",
     "hi": "Hindi",
+    "bn": "Bengali",
+    "mr": "Marathi",
+    "ta": "Tamil",
+    "te": "Telugu",
+    "gu": "Gujarati",
+    "kn": "Kannada",
+    "ml": "Malayalam",
+    "pa": "Punjabi",
+    "ur": "Urdu",
     "es": "Spanish",
     "fr": "French",
     "de": "German",
@@ -64,7 +73,11 @@ async def entrypoint(ctx: JobContext):
     agent = YapprTranslator(my_lang, their_lang, my_name, their_name)
 
     session = AgentSession(
-        stt=inference.STT(model="assemblyai/assemblyai-stt-3-7-realtime-agent"),
+        stt=inference.STT(
+            model="deepgram/nova-3",
+            language="multi",
+            extra_kwargs={"detect_language": True},
+        ),
         tts=inference.TTS(model="fishaudio/s2.1-pro"),
     )
 
