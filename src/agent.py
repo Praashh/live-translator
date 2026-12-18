@@ -76,7 +76,6 @@ async def entrypoint(ctx: JobContext):
         stt=inference.STT(
             model="deepgram/nova-3",
             language="multi",
-            extra_kwargs={"detect_language": True},
         ),
         tts=inference.TTS(model="fishaudio/s2.1-pro"),
     )
